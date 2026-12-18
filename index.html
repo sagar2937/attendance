@@ -1,54 +1,77 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Work Attendance</title>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WorkAttendance Pro</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
-body{background:#E6F7F0;padding:15px}
-.top h1{font-size:32px} .top h1 span{color:#00B26B}
-.top p{color:#555;margin:5px 0 15px}
-.card{background:linear-gradient(135deg,#00A86B,#007A4D);color:white;border-radius:20px;padding:20px}
-.card small{opacity:.9} .time{font-size:38px;font-weight:bold;margin:5px 0}
-.badge{background:white;color:#007A4D;padding:5px 10px;border-radius:20px;font-size:12px;float:right}
-.row{display:flex;gap:10px;margin:15px 0}
-.btn{flex:1;background:white;border-radius:15px;padding:15px;text-align:left;border:none}
-.btn b{font-size:16px} .btn p{color:#666;font-size:13px}
-.green{background:#00A86B;color:white} .green p{color:#e0ffe9}
-.stats{display:flex;gap:10px} .stat{flex:1;background:white;border-radius:15px;padding:12px;text-align:center}
-.stat b{font-size:18px} .stat p{font-size:11px;color:#888}
-.box{background:white;border-radius:15px;padding:15px;margin-top:15px}
-.emp{display:flex;align-items:center;gap:10px;margin-top:12px}
-.ava{width:40px;height:40px;border-radius:50%;background:#00B26B;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold}
-.present{margin-left:auto;background:#d6ffe8;color:#007A4D;padding:4px 10px;border-radius:20px;font-size:12px}
-.leave{margin-left:auto;background:#fff2cc;color:#b77900;padding:4px 10px;border-radius:20px;font-size:12px}
-#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:10px}
-#cal div{padding:8px;border-radius:50%;background:#f0f0f0;font-size:13px}
-.today{background:#00B26B!important;color:white!important}
-</style></head>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;padding:12px}
+.header{background:#16a34a;color:#fff;padding:16px;border-radius:14px;text-align:center}
+.header h2{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
+.top button{background:#fff;border:1px solid #ddd;padding:8px 14px;border-radius:20px;font-weight:bold}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px}
+.day{font-weight:bold;color:#666}
+.cell{background:#fff;border-radius:10px;padding:8px 2px;min-height:58px;cursor:pointer;border:2px solid transparent}
+.cell small{display:block;font-size:10px;margin-top:3px}
+.present{background:#dcfce7;border-color:#16a34a}
+.absent{background:#fee2e2;border-color:#ef4444}
+.half{background:#ffedd5;border-color:#f97316}
+.stats{background:#fff;padding:14px;border-radius:14px;margin-top:14px}
+.stats div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-weight:bold}
+.green{color:#16a34a}.red{color:#ef4444}.orange{color:#f97316}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin-top:8px}
+.btn{width:100%;background:#16a34a;color:#fff;border:0;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold;font-size:16px}
+.note{text-align:center;font-size:12px;color:#666;margin-top:8px}
+</style>
+</head>
 <body>
-<div class="top"><h1>Work<br><span>Attendance</span></h1><p>Modern Employee Tracking App</p></div>
-<div class="card"><span class="badge" id="status">● On Time</span><small>Today • <span id="date"></span></small><div class="time" id="clock">09:02 AM</div><small>📍 Checked In • Office - Floor 3</small></div>
-<div class="row">
-<button class="btn green" onclick="checkIn()"><b>→ Check-In</b><p id="inTime">09:02 AM</p></button>
-<button class="btn" onclick="checkOut()"><b>📅 Check-Out</b><p id="outTime">06:00 PM</p></button>
-</div>
+<div class="header"><h2>✅ WorkAttendance Pro</h2><p style="margin:4px 0 0">Tap Date = Present / Absent / Half</p></div>
+<div class="top"><button onclick="changeMonth(-1)">◀ PREV</button><b id="monthLabel"></b><button onclick="changeMonth(1)">NEXT ▶</button></div>
+<div class="grid" id="week"><div class="day">SUN</div><div class="day">MON</div><div class="day">TUE</div><div class="day">WED</div><div class="day">THU</div><div class="day">FRI</div><div class="day">SAT</div></div>
+<div class="grid" id="cal"></div>
 <div class="stats">
-<div class="stat"><b id="worked">8h 24m</b><p>Worked Today</p></div>
-<div class="stat"><b>32 / 32</b><p>Present Days</p></div>
-<div class="stat"><b>2h 15m</b><p>Remaining</p></div>
+<div><span>Present</span><span class="green" id="sP">0</span></div>
+<div><span>Absent</span><span class="red" id="sA">0</span></div>
+<div><span>Half Day</span><span class="orange" id="sH">0</span></div>
+<div><span>Total OT Hours</span><span id="sOT">0 hrs</span></div>
+<div><span>Attendance %</span><span id="sPer">0%</span></div>
 </div>
-<div class="box"><b>📅 Calendar - May 2024</b><div id="cal"></div></div>
-<div class="box"><b>Employees</b><span style="float:right;color:#00A86B">See All ›</span>
-<div class="emp"><div class="ava">S</div><div><b>Sarah Johnson</b><br><small>UI Designer • 09:01 AM</small></div><span class="present">● Present</span></div>
-<div class="emp"><div class="ava" style="background:#0088cc">M</div><div><b>Michael Chen</b><br><small>Developer • 09:05 AM</small></div><span class="present">● Present</span></div>
-<div class="emp"><div class="ava" style="background:#ff8800">E</div><div><b>Emily Davis</b><br><small>HR Manager • 08:58 AM</small></div><span class="present">● Present</span></div>
-<div class="emp"><div class="ava" style="background:#8844ff">D</div><div><b>David Miller</b><br><small>Marketing • On Leave</small></div><span class="leave">● On Leave</span></div>
-</div>
-<div class="box" style="text-align:center"><b id="msg">✅ Check-In Successful</b><br><small>09:02 AM • Just now</small></div>
+<input id="otInput" type="number" placeholder="আজকের OT ঘন্টা লিখো, যেমন: 2.5">
+<button class="btn" onclick="saveOT()">OT Save করো</button>
+<p class="note">তারিখে চাপ দিলে Present -> Absent -> Half Day হবে<br>OT লিখে Save চাপ দিলে ওই তারিখে OT যোগ হবে</p>
 <script>
-document.getElementById('date').innerText=new Date().toDateString();
-setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleTimeString()},1000);
-let cal=document.getElementById('cal');
-for(let i=1;i<=31;i++){let d=document.createElement('div');d.innerText=i;if(i==new Date().getDate())d.className='today';cal.appendChild(d);}
-function checkIn(){let t=new Date().toLocaleTimeString();document.getElementById('inTime').innerText=t;document.getElementById('msg').innerText='✅ Check-In Successful - '+t;alert('Check-In Done: '+t)}
-function checkOut(){let t=new Date().toLocaleTimeString();document.getElementById('outTime').innerText=t;document.getElementById('msg').innerText='👋 Check-Out Successful - '+t;alert('Check-Out Done: '+t)}
-</script></body></html>
+let cur=new Date(); cur.setDate(1);
+let data=JSON.parse(localStorage.getItem('att')||'{}');
+let sel=null;
+function key(y,m,d){return y+'-'+m+'-'+d}
+function render(){
+let y=cur.getFullYear(), m=cur.getMonth();
+document.getElementById('monthLabel').innerText=cur.toLocaleString('en',{month:'long'})+' '+y;
+let first=new Date(y,m,1).getDay();
+let days=new Date(y,m+1,0).getDate();
+let html='';
+for(let i=0;i<first;i++) html+='<div></div>';
+for(let d=1;d<=days;d++){
+ let k=key(y,m,d); let v=data[k]||{};
+ let cls=v.status||''; let ot=v.ot? 'OT '+v.ot+'h':'';
+ html+=`<div class="cell ${cls}" onclick="tap('${k}')"><b>${d}</b><small>${cls=='present'?'Present':cls=='absent'?'Absent':cls=='half'?'Half':''}</small><small>${ot}</small></div>`;
+}
+document.getElementById('cal').innerHTML=html;
+let p=0,a=0,h=0,ot=0,total=0;
+for(let k in data){ if(k.startsWith(y+'-'+m)){ let v=data[k]; if(v.status=='present')p++; if(v.status=='absent')a++; if(v.status=='half')h++; ot+=parseFloat(v.ot||0); } }
+total=p+a+h;
+document.getElementById('sP').innerText=p;
+document.getElementById('sA').innerText=a;
+document.getElementById('sH').innerText=h;
+document.getElementById('sOT').innerText=ot+' hrs';
+document.getElementById('sPer').innerText= total? Math.round(((p+h*0.5)/total)*100*100)/100+'%' : '0%';
+}
+function tap(k){ sel=k; let v=data[k]||{}; if(!v.status) v.status='present'; else if(v.status=='present') v.status='absent'; else if(v.status=='absent') v.status='half'; else delete v.status; data[k]=v; localStorage.setItem('att',JSON.stringify(data)); render(); document.getElementById('otInput').placeholder='OT for '+k+' - যেমন: 2.5'; }
+function saveOT(){ if(!sel){alert('আগে একটা তারিখে চাপ দাও');return;} let val=document.getElementById('otInput').value; if(!val)return; data[sel]=data[sel]||{}; data[sel].ot=val; localStorage.setItem('att',JSON.stringify(data)); document.getElementById('otInput').value=''; render(); alert('OT Save হয়ে গেছে!'); }
+function changeMonth(n){ cur.setMonth(cur.getMonth()+n); render(); }
+render();
+</script>
+</body>
+</html>
