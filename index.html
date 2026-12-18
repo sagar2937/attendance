@@ -1,33 +1,94 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Work Attendance</title>
 <style>
-body { font-family: Arial; text-align: center; background: #f0f0f0; }
-.box { background: white; padding: 20px; margin: 20px; border-radius: 15px; }
-button { padding: 15px 30px; font-size: 18px; background: green; color: white; border: none; border-radius: 10px; }
-input { padding: 10px; font-size: 16px; width: 80%; margin: 5px; }
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#E6F7F0;padding:12px}
+.top{background:linear-gradient(135deg,#0B9B6C,#0F1E1A);color:white;border-radius:22px;padding:20px}
+.top p{opacity:.8;font-size:13px}
+.top h1{font-size:38px;margin:5px 0}
+.badge{background:white;color:#0B9B6C;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:bold;float:right}
+.grid{display:flex;gap:10px;margin-top:12px}
+.card{flex:1;background:white;border-radius:16px;padding:15px}
+.card.green{background:#0B9B6C;color:white}
+.card h3{font-size:15px}
+.card p{font-size:13px;opacity:.8;margin-top:4px}
+.btn{width:100%;padding:13px;border:none;border-radius:12px;font-size:16px;font-weight:bold;margin-top:10px;cursor:pointer}
+.btn-in{background:white;color:#0B9B6C}
+.btn-out{background:#0F1E1A;color:white}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:white;border-radius:14px;padding:12px;text-align:center}
+.stat b{font-size:16px}
+.stat span{font-size:12px;color:gray}
+input{width:100%;padding:12px;border-radius:12px;border:1px solid #ddd;margin-top:12px;font-size:15px}
+.emp{background:white;border-radius:16px;padding:12px;margin-top:12px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #eee}
+.avatar{width:40px;height:40px;border-radius:50%;background:#0B9B6C;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.present{margin-left:auto;background:#D9F8E8;color:#0B9B6C;padding:4px 10px;border-radius:20px;font-size:12px}
+.leave{margin-left:auto;background:#FFF3CD;color:#a67c00;padding:4px 10px;border-radius:20px;font-size:12px}
+table{width:100%;font-size:13px;border-collapse:collapse}
+td,th{padding:8px;border-bottom:1px solid #eee;text-align:left}
 </style>
 </head>
 <body>
-<h1>Work Attendance</h1>
-<div class="box">
-<input type="text" id="name" placeholder="তোমার নাম লিখো"><br>
-<button onclick="checkIn()">Check-In</button>
-<button onclick="checkOut()">Check-Out</button>
-<p id="result"></p>
+
+<div class="top">
+<p>Good Morning 👋</p>
+<h2 id="userName">Sagor Ahmed</h2>
+<p>Today • <span id="todayDate"></span></p>
+<h1 id="clock">--:--:--</h1>
+<p>📍 Checked In • Office - Floor 3</p>
+<span class="badge">● On Time</span>
 </div>
+
+<input type="text" id="name" placeholder="তোমার নাম লিখো - যেমন Sagor" oninput="document.getElementById('userName').innerText=this.value||'Sagor Ahmed'">
+
+<div class="grid">
+<div class="card green"><h3>→ Check-In</h3><p id="inTime">--:--</p><button class="btn btn-in" onclick="saveTime('Check-In')">Check-In</button></div>
+<div class="card"><h3>Check-Out</h3><p id="outTime">--:--</p><button class="btn btn-out" onclick="saveTime('Check-Out')">Check-Out</button></div>
+</div>
+
+<div class="stats">
+<div class="stat"><b id="workTime">0h 0m</b><br><span>Worked Today</span></div>
+<div class="stat"><b id="totalDays">0</b><br><span>Present Days</span></div>
+<div class="stat"><b>8h</b><br><span>Target</span></div>
+</div>
+
+<div class="emp">
+<h3>Employees • See All</h3>
+<div class="row"><div class="avatar">S</div><div><b>Sarah Johnson</b><br><small>UI Designer • 09:01 AM</small></div><span class="present">Present</span></div>
+<div class="row"><div class="avatar">M</div><div><b>Michael Chen</b><br><small>Developer • 09:05 AM</small></div><span class="present">Present</span></div>
+<div class="row"><div class="avatar">E</div><div><b>Emily Davis</b><br><small>HR Manager • 08:58 AM</small></div><span class="present">Present</span></div>
+<div class="row"><div class="avatar">D</div><div><b>David Miller</b><br><small>Marketing • On Leave</small></div><span class="leave">On Leave</span></div>
+</div>
+
+<div class="emp">
+<h3>প্রতিদিনের হিসাব</h3>
+<table><tr><th>তারিখ</th><th>নাম</th><th>কি</th><th>সময়</th></tr><tbody id="list"></tbody></table>
+</div>
+
 <script>
-function checkIn() {
-  let n = document.getElementById("name").value;
-  let time = new Date().toLocaleTimeString();
-  document.getElementById("result").innerHTML = n + " Check-In: " + time;
+let data = JSON.parse(localStorage.getItem("attendance")||"[]");
+function tick(){ let d=new Date(); document.getElementById("clock").innerText=d.toLocaleTimeString(); document.getElementById("todayDate").innerText=d.toDateString(); }
+setInterval(tick,1000); tick();
+function show(){
+  let h=""; data.slice().reverse().forEach(d=>{ h+=`<tr><td>${d.date}</td><td>${d.name}</td><td>${d.type}</td><td>${d.time}</td></tr>` });
+  document.getElementById("list").innerHTML=h;
+  document.getElementById("totalDays").innerText=new Set(data.map(x=>x.date)).size;
+  let today=data.filter(x=>x.date==new Date().toLocaleDateString());
+  let inn=today.find(x=>x.type=="Check-In"); let out=today.find(x=>x.type=="Check-Out");
+  if(inn) document.getElementById("inTime").innerText=inn.time;
+  if(out) document.getElementById("outTime").innerText=out.time;
 }
-function checkOut() {
-  let n = document.getElementById("name").value;
-  let time = new Date().toLocaleTimeString();
-  document.getElementById("result").innerHTML = n + " Check-Out: " + time;
+function saveTime(type){
+  let n=document.getElementById("name").value||"Sagor Ahmed";
+  let now=new Date();
+  data.push({date:now.toLocaleDateString(),name:n,type:type,time:now.toLocaleTimeString()});
+  localStorage.setItem("attendance",JSON.stringify(data)); show(); alert(n+" "+type+" Successful - "+now.toLocaleTimeString());
 }
+show();
 </script>
 </body>
 </html>
