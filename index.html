@@ -1,29 +1,54 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attendance App</title>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Work Attendance</title>
 <style>
-body{font-family:Arial;text-align:center;padding:20px;background:#f0f2f5}
-.box{background:white;padding:20px;border-radius:15px;max-width:400px;margin:auto}
-button{padding:12px 20px;margin:10px;border:none;border-radius:10px;background:#0088cc;color:white;font-size:16px;width:100%}
-input{padding:12px;width:90%;margin:10px;border:1px solid #ccc;border-radius:10px}
-</style>
-</head>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial}
+body{background:#E6F7F0;padding:15px}
+.top h1{font-size:32px} .top h1 span{color:#00B26B}
+.top p{color:#555;margin:5px 0 15px}
+.card{background:linear-gradient(135deg,#00A86B,#007A4D);color:white;border-radius:20px;padding:20px}
+.card small{opacity:.9} .time{font-size:38px;font-weight:bold;margin:5px 0}
+.badge{background:white;color:#007A4D;padding:5px 10px;border-radius:20px;font-size:12px;float:right}
+.row{display:flex;gap:10px;margin:15px 0}
+.btn{flex:1;background:white;border-radius:15px;padding:15px;text-align:left;border:none}
+.btn b{font-size:16px} .btn p{color:#666;font-size:13px}
+.green{background:#00A86B;color:white} .green p{color:#e0ffe9}
+.stats{display:flex;gap:10px} .stat{flex:1;background:white;border-radius:15px;padding:12px;text-align:center}
+.stat b{font-size:18px} .stat p{font-size:11px;color:#888}
+.box{background:white;border-radius:15px;padding:15px;margin-top:15px}
+.emp{display:flex;align-items:center;gap:10px;margin-top:12px}
+.ava{width:40px;height:40px;border-radius:50%;background:#00B26B;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.present{margin-left:auto;background:#d6ffe8;color:#007A4D;padding:4px 10px;border-radius:20px;font-size:12px}
+.leave{margin-left:auto;background:#fff2cc;color:#b77900;padding:4px 10px;border-radius:20px;font-size:12px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-top:10px}
+#cal div{padding:8px;border-radius:50%;background:#f0f0f0;font-size:13px}
+.today{background:#00B26B!important;color:white!important}
+</style></head>
 <body>
-<div class="box">
-<h2>Employee Attendance</h2>
-<input id="name" placeholder="তোমার নাম লিখো">
-<button onclick="check('Present')">✅ Present</button>
-<button onclick="check('Absent')" style="background:#ff4444">❌ Absent</button>
-<p id="msg"></p>
+<div class="top"><h1>Work<br><span>Attendance</span></h1><p>Modern Employee Tracking App</p></div>
+<div class="card"><span class="badge" id="status">● On Time</span><small>Today • <span id="date"></span></small><div class="time" id="clock">09:02 AM</div><small>📍 Checked In • Office - Floor 3</small></div>
+<div class="row">
+<button class="btn green" onclick="checkIn()"><b>→ Check-In</b><p id="inTime">09:02 AM</p></button>
+<button class="btn" onclick="checkOut()"><b>📅 Check-Out</b><p id="outTime">06:00 PM</p></button>
 </div>
+<div class="stats">
+<div class="stat"><b id="worked">8h 24m</b><p>Worked Today</p></div>
+<div class="stat"><b>32 / 32</b><p>Present Days</p></div>
+<div class="stat"><b>2h 15m</b><p>Remaining</p></div>
+</div>
+<div class="box"><b>📅 Calendar - May 2024</b><div id="cal"></div></div>
+<div class="box"><b>Employees</b><span style="float:right;color:#00A86B">See All ›</span>
+<div class="emp"><div class="ava">S</div><div><b>Sarah Johnson</b><br><small>UI Designer • 09:01 AM</small></div><span class="present">● Present</span></div>
+<div class="emp"><div class="ava" style="background:#0088cc">M</div><div><b>Michael Chen</b><br><small>Developer • 09:05 AM</small></div><span class="present">● Present</span></div>
+<div class="emp"><div class="ava" style="background:#ff8800">E</div><div><b>Emily Davis</b><br><small>HR Manager • 08:58 AM</small></div><span class="present">● Present</span></div>
+<div class="emp"><div class="ava" style="background:#8844ff">D</div><div><b>David Miller</b><br><small>Marketing • On Leave</small></div><span class="leave">● On Leave</span></div>
+</div>
+<div class="box" style="text-align:center"><b id="msg">✅ Check-In Successful</b><br><small>09:02 AM • Just now</small></div>
 <script>
-function check(s){
-let n=document.getElementById('name').value;
-if(!n){alert('আগে নাম লিখো');return;}
-document.getElementById('msg').innerHTML = n + ' - ' + s + ' - ' + new Date().toLocaleString();
-}
-</script>
-</body>
-</html>
+document.getElementById('date').innerText=new Date().toDateString();
+setInterval(()=>{document.getElementById('clock').innerText=new Date().toLocaleTimeString()},1000);
+let cal=document.getElementById('cal');
+for(let i=1;i<=31;i++){let d=document.createElement('div');d.innerText=i;if(i==new Date().getDate())d.className='today';cal.appendChild(d);}
+function checkIn(){let t=new Date().toLocaleTimeString();document.getElementById('inTime').innerText=t;document.getElementById('msg').innerText='✅ Check-In Successful - '+t;alert('Check-In Done: '+t)}
+function checkOut(){let t=new Date().toLocaleTimeString();document.getElementById('outTime').innerText=t;document.getElementById('msg').innerText='👋 Check-Out Successful - '+t;alert('Check-Out Done: '+t)}
+</script></body></html>
