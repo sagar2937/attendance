@@ -9,7 +9,6 @@
 <input id="uName" placeholder="Your Name">
 <input id="uGmail" placeholder="Gmail - example: name@gmail.com">
 <input id="uPhone" placeholder="Phone Number">
-<input id="uNID" placeholder="NID Number (Document)">
 <button class="btn" onclick="login()">Login</button>
 <p class="small">To login as Admin, write Name: ADMIN</p>
 </div>
@@ -42,10 +41,14 @@
 
 <script>
 let user=null, office=JSON.parse(localStorage.getItem('office')||'null'), all=JSON.parse(localStorage.getItem('att2')||'[]'), photo='';
-function login(){let n=document.getElementById('uName').value, g=document.getElementById('uGmail').value; if(!n||!g){alert('Please enter Name + Gmail');return;} user={name:n,gmail:g,phone:document.getElementById('uPhone').value,nid:document.getElementById('uNID').value}; localStorage.setItem('user',JSON.stringify(user)); showMain();}
-function showMain(){let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return; user=u; document.getElementById('loginBox').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('showName').innerText=u.name; document.getElementById('showGmail').innerText=u.gmail+' | NID: '+(u.nid||'-'); if(u.name.toUpperCase()=='ADMIN') document.getElementById('adminBox').style.display='block'; if(office) document.getElementById('officeInfo').innerText='Office Set: '+office.lat.toFixed(5)+', '+office.lon.toFixed(5)+' | 100m'; renderMy();}
+function login(){let n=document.getElementById('uName').value, g=document.getElementById('uGmail').value; if(!n||!g){alert('Please enter Name + Gmail');return;} user={name:n,gmail:g,phone:document.getElementById('uPhone').value}; localStorage.setItem('user',JSON.stringify(user)); showMain();}
+function showMain(){let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return; user=u; document.getElementById('loginBox').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('showName').innerText=u.name; document.getElementById('showGmail').innerText=u.gmail; if(u.name.toUpperCase()=='ADMIN') document.getElementById('adminBox').style.display='block'; if(office) document.getElementById('officeInfo').innerText='Office Set: '+office.lat.toFixed(5)+', '+office.lon.toFixed(5)+' | 100m'; renderMy();}
 function renderMy(){let h=''; all.filter(x=>x.gmail==user.gmail).forEach(x=>{h+='<div class="row"><span>'+x.type+' - '+x.time+'</span><span>'+x.dist+'m away</span></div>';}); document.getElementById('myData').innerHTML=h||'No attendance yet';}
 function setLocation(){navigator.geolocation.getCurrentPosition(p=>{office={lat:p.coords.latitude,lon:p.coords.longitude}; localStorage.setItem('office',JSON.stringify(office)); alert('Office Location Set! 100m'); showMain();},()=>alert('Please turn on GPS'));}
 function distKm(a,b,c,d){let R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180, x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1000;}
 async function openCam(){let v=document.getElementById('cam'); v.style.display='block'; let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s; window._stream=s;}
-function checkIn(type){if(!
+function checkIn(type){if(!office){alert('Admin has not set office location yet');return;} navigator.geolocation.getCurrentPosition(p=>{let d=distKm(office.lat,office.lon,p.coords.latitude,p.coords.longitude); document.getElementById('locStatus').innerText='You are '+Math.round(d)+'m away from office'; if(d>100){alert('You are outside office! '+Math.round(d)+'m away. Come within 100m');return;} let v=document.getElementById('cam'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); photo=c.toDataURL('image/jpeg'); document.getElementById('preview').src=photo; document.getElementById('preview').style.display='block'; all.push({name:user.name,gmail:user.gmail,phone:user.phone,type:type,time:new Date().toLocaleString('en-US'),dist:Math.round(d),photo:photo}); localStorage.setItem('att2',JSON.stringify(all)); alert(type+' Success! Face + Location Saved'); renderMy(); if(window._stream) window._stream.getTracks().forEach(t=>t.stop());},()=>alert('Please turn on GPS'));}
+function showAll(){let h=''; all.forEach(x=>{h+='<div class="box"><b>'+x.name+'</b> - '+x.type+'<br>'+x.time+'<br>Gmail: '+x.gmail+'<br>Phone: '+(x.phone||'-')+'<br>Distance: '+x.dist+'m<br><img src="'+x.photo+'"></div>';}); document.getElementById('allData').innerHTML=h||'No one has checked in yet';}
+function logout(){localStorage.removeItem('user'); location.reload();}
+showMain();
+</script></body></html>
