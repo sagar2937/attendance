@@ -1,77 +1,51 @@
 <!DOCTYPE html>
-<html lang="bn">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WorkAttendance Pro</title>
-<style>
-*{box-sizing:border-box;font-family:Arial,sans-serif}
-body{margin:0;background:#f1f5f9;padding:12px}
-.header{background:#16a34a;color:#fff;padding:16px;border-radius:14px;text-align:center}
-.header h2{margin:0}
-.top{display:flex;justify-content:space-between;align-items:center;margin:14px 0}
-.top button{background:#fff;border:1px solid #ddd;padding:8px 14px;border-radius:20px;font-weight:bold}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:12px}
-.day{font-weight:bold;color:#666}
-.cell{background:#fff;border-radius:10px;padding:8px 2px;min-height:58px;cursor:pointer;border:2px solid transparent}
-.cell small{display:block;font-size:10px;margin-top:3px}
-.present{background:#dcfce7;border-color:#16a34a}
-.absent{background:#fee2e2;border-color:#ef4444}
-.half{background:#ffedd5;border-color:#f97316}
-.stats{background:#fff;padding:14px;border-radius:14px;margin-top:14px}
-.stats div{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #eee;font-weight:bold}
-.green{color:#16a34a}.red{color:#ef4444}.orange{color:#f97316}
-input{width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin-top:8px}
-.btn{width:100%;background:#16a34a;color:#fff;border:0;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold;font-size:16px}
-.note{text-align:center;font-size:12px;color:#666;margin-top:8px}
-</style>
-</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>WorkAttendance Pro</title>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f1f5f9;padding:12px}.box{background:#fff;padding:16px;border-radius:14px;margin-bottom:12px}.head{background:#16a34a;color:#fff;padding:16px;border-radius:14px;text-align:center}input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}.btn{width:100%;background:#16a34a;color:#fff;border:0;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold;font-size:16px}.btn2{background:#0ea5e9}.btn3{background:#f97316}.btnR{background:#ef4444}.small{font-size:12px;color:#666;text-align:center}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}video{width:100%;border-radius:12px;background:#000}img{width:100%;border-radius:12px}</style></head>
 <body>
-<div class="header"><h2>✅ WorkAttendance Pro</h2><p style="margin:4px 0 0">Tap Date = Present / Absent / Half</p></div>
-<div class="top"><button onclick="changeMonth(-1)">◀ PREV</button><b id="monthLabel"></b><button onclick="changeMonth(1)">NEXT ▶</button></div>
-<div class="grid" id="week"><div class="day">SUN</div><div class="day">MON</div><div class="day">TUE</div><div class="day">WED</div><div class="day">THU</div><div class="day">FRI</div><div class="day">SAT</div></div>
-<div class="grid" id="cal"></div>
-<div class="stats">
-<div><span>Present</span><span class="green" id="sP">0</span></div>
-<div><span>Absent</span><span class="red" id="sA">0</span></div>
-<div><span>Half Day</span><span class="orange" id="sH">0</span></div>
-<div><span>Total OT Hours</span><span id="sOT">0 hrs</span></div>
-<div><span>Attendance %</span><span id="sPer">0%</span></div>
+<div class="head"><h2 style="margin:0">WorkAttendance Pro</h2><p style="margin:4px 0 0">Face + Location Attendance</p></div>
+
+<div class="box" id="loginBox">
+<h3>Login</h3>
+<input id="uName" placeholder="Your Name">
+<input id="uGmail" placeholder="Gmail - example: name@gmail.com">
+<input id="uPhone" placeholder="Phone Number">
+<input id="uNID" placeholder="NID Number (Document)">
+<button class="btn" onclick="login()">Login</button>
+<p class="small">To login as Admin, write Name: ADMIN</p>
 </div>
-<input id="otInput" type="number" placeholder="আজকের OT ঘন্টা লিখো, যেমন: 2.5">
-<button class="btn" onclick="saveOT()">OT Save করো</button>
-<p class="note">তারিখে চাপ দিলে Present -> Absent -> Half Day হবে<br>OT লিখে Save চাপ দিলে ওই তারিখে OT যোগ হবে</p>
+
+<div id="main" style="display:none">
+<div class="box"><b><span id="showName"></span></b><br><span id="showGmail" style="font-size:13px;color:#666"></span><br><span id="locStatus" style="font-size:13px;color:#ef4444">Location Not Checked</span></div>
+
+<div class="box" id="adminBox" style="display:none;background:#fef9c3">
+<h3>Admin Control - Owner</h3>
+<p class="small">Your current location will be set as Office Location</p>
+<button class="btn btn2" onclick="setLocation()">Set This Place As Office</button>
+<div id="officeInfo" class="small" style="margin-top:8px">Office Location Not Set</div>
+<button class="btn btn3" onclick="showAll()">View All Attendance + Documents</button>
+<div id="allData"></div>
+</div>
+
+<div class="box">
+<h3>Face Scan - Check In / Out</h3>
+<video id="cam" autoplay playsinline style="display:none"></video>
+<img id="preview" style="display:none">
+<button class="btn btn2" onclick="openCam()">Open Camera</button>
+<button class="btn" onclick="checkIn('CHECK-IN')">Check-In - I Arrived</button>
+<button class="btn btnR" onclick="checkIn('CHECK-OUT')">Check-Out - I Left</button>
+<p class="small">You must be within 100 meters of office, otherwise Check-In will fail</p>
+</div>
+
+<div class="box"><h3>My Documents + Attendance</h3><div id="myData"></div></div>
+<button class="btn btnR" onclick="logout()">Logout</button>
+</div>
+
 <script>
-let cur=new Date(); cur.setDate(1);
-let data=JSON.parse(localStorage.getItem('att')||'{}');
-let sel=null;
-function key(y,m,d){return y+'-'+m+'-'+d}
-function render(){
-let y=cur.getFullYear(), m=cur.getMonth();
-document.getElementById('monthLabel').innerText=cur.toLocaleString('en',{month:'long'})+' '+y;
-let first=new Date(y,m,1).getDay();
-let days=new Date(y,m+1,0).getDate();
-let html='';
-for(let i=0;i<first;i++) html+='<div></div>';
-for(let d=1;d<=days;d++){
- let k=key(y,m,d); let v=data[k]||{};
- let cls=v.status||''; let ot=v.ot? 'OT '+v.ot+'h':'';
- html+=`<div class="cell ${cls}" onclick="tap('${k}')"><b>${d}</b><small>${cls=='present'?'Present':cls=='absent'?'Absent':cls=='half'?'Half':''}</small><small>${ot}</small></div>`;
-}
-document.getElementById('cal').innerHTML=html;
-let p=0,a=0,h=0,ot=0,total=0;
-for(let k in data){ if(k.startsWith(y+'-'+m)){ let v=data[k]; if(v.status=='present')p++; if(v.status=='absent')a++; if(v.status=='half')h++; ot+=parseFloat(v.ot||0); } }
-total=p+a+h;
-document.getElementById('sP').innerText=p;
-document.getElementById('sA').innerText=a;
-document.getElementById('sH').innerText=h;
-document.getElementById('sOT').innerText=ot+' hrs';
-document.getElementById('sPer').innerText= total? Math.round(((p+h*0.5)/total)*100*100)/100+'%' : '0%';
-}
-function tap(k){ sel=k; let v=data[k]||{}; if(!v.status) v.status='present'; else if(v.status=='present') v.status='absent'; else if(v.status=='absent') v.status='half'; else delete v.status; data[k]=v; localStorage.setItem('att',JSON.stringify(data)); render(); document.getElementById('otInput').placeholder='OT for '+k+' - যেমন: 2.5'; }
-function saveOT(){ if(!sel){alert('আগে একটা তারিখে চাপ দাও');return;} let val=document.getElementById('otInput').value; if(!val)return; data[sel]=data[sel]||{}; data[sel].ot=val; localStorage.setItem('att',JSON.stringify(data)); document.getElementById('otInput').value=''; render(); alert('OT Save হয়ে গেছে!'); }
-function changeMonth(n){ cur.setMonth(cur.getMonth()+n); render(); }
-render();
-</script>
-</body>
-</html>
+let user=null, office=JSON.parse(localStorage.getItem('office')||'null'), all=JSON.parse(localStorage.getItem('att2')||'[]'), photo='';
+function login(){let n=document.getElementById('uName').value, g=document.getElementById('uGmail').value; if(!n||!g){alert('Please enter Name + Gmail');return;} user={name:n,gmail:g,phone:document.getElementById('uPhone').value,nid:document.getElementById('uNID').value}; localStorage.setItem('user',JSON.stringify(user)); showMain();}
+function showMain(){let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return; user=u; document.getElementById('loginBox').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('showName').innerText=u.name; document.getElementById('showGmail').innerText=u.gmail+' | NID: '+(u.nid||'-'); if(u.name.toUpperCase()=='ADMIN') document.getElementById('adminBox').style.display='block'; if(office) document.getElementById('officeInfo').innerText='Office Set: '+office.lat.toFixed(5)+', '+office.lon.toFixed(5)+' | 100m'; renderMy();}
+function renderMy(){let h=''; all.filter(x=>x.gmail==user.gmail).forEach(x=>{h+='<div class="row"><span>'+x.type+' - '+x.time+'</span><span>'+x.dist+'m away</span></div>';}); document.getElementById('myData').innerHTML=h||'No attendance yet';}
+function setLocation(){navigator.geolocation.getCurrentPosition(p=>{office={lat:p.coords.latitude,lon:p.coords.longitude}; localStorage.setItem('office',JSON.stringify(office)); alert('Office Location Set! 100m'); showMain();},()=>alert('Please turn on GPS'));}
+function distKm(a,b,c,d){let R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180, x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1000;}
+async function openCam(){let v=document.getElementById('cam'); v.style.display='block'; let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s; window._stream=s;}
+function checkIn(type){if(!
