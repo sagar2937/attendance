@@ -1,54 +1,64 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>WorkAttendance Pro</title>
-<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f1f5f9;padding:12px}.box{background:#fff;padding:16px;border-radius:14px;margin-bottom:12px}.head{background:#16a34a;color:#fff;padding:16px;border-radius:14px;text-align:center}input,select{width:100%;padding:11px;border:1px solid #ddd;border-radius:10px;margin-top:8px}.btn{width:100%;background:#16a34a;color:#fff;border:0;padding:12px;border-radius:10px;margin-top:10px;font-weight:bold;font-size:16px}.btn2{background:#0ea5e9}.btn3{background:#f97316}.btnR{background:#ef4444}.small{font-size:12px;color:#666;text-align:center}.row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee}video{width:100%;border-radius:12px;background:#000}img{width:100%;border-radius:12px}</style></head>
+<style>*{box-sizing:border-box;font-family:Arial}body{margin:0;background:#f0f2f5;padding:0}.top{background:#16a34a;color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.top b{font-size:18px}.icon{font-size:22px;cursor:pointer;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:50%}.wrap{padding:12px;padding-bottom:80px}.card{background:#fff;padding:16px;border-radius:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,.06)}input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-top:8px}.btn{width:100%;background:#16a34a;color:#fff;border:0;padding:13px;border-radius:12px;margin-top:10px;font-weight:bold;font-size:16px}.btnBlue{background:#0ea5e9}.btnOrange{background:#f97316}.btnRed{background:#ef4444}.btnGray{background:#64748b}.small{font-size:12px;color:#666}.row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #eee}.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #ddd}.nav div{flex:1;text-align:center;padding:12px 0;font-size:13px;font-weight:bold;cursor:pointer}.nav .on{color:#16a34a}.badge{background:#dcfce7;color:#16a34a;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:bold}.badgeR{background:#fee2e2;color:#ef4444}video,img{width:100%;border-radius:12px}.hidden{display:none}.setRow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #eee}.switch{font-size:20px}</style></head>
 <body>
-<div class="head"><h2 style="margin:0">WorkAttendance Pro</h2><p style="margin:4px 0 0">Face + Location Attendance</p></div>
+<div class="top"><b>✅ WorkAttendance</b><span class="icon" id="setIcon" onclick="openSettings()">⚙️</span></div>
 
-<div class="box" id="loginBox">
-<h3>Login</h3>
-<input id="uName" placeholder="Your Name">
-<input id="uGmail" placeholder="Gmail - example: name@gmail.com">
-<input id="uPhone" placeholder="Phone Number">
+<!-- LOGIN -->
+<div class="wrap" id="loginPage">
+<div class="card" style="text-align:center"><h2 style="margin:0">Welcome Back</h2><p class="small">Login to mark your attendance</p>
+<input id="uName" placeholder="Your Name"><input id="uGmail" placeholder="Gmail"><input id="uPhone" placeholder="Phone Number">
 <button class="btn" onclick="login()">Login</button>
-<p class="small">To login as Admin, write Name: ADMIN</p>
+<p class="small">Admin? Click ⚙️ on top and login as Admin</p></div>
 </div>
 
-<div id="main" style="display:none">
-<div class="box"><b><span id="showName"></span></b><br><span id="showGmail" style="font-size:13px;color:#666"></span><br><span id="locStatus" style="font-size:13px;color:#ef4444">Location Not Checked</span></div>
-
-<div class="box" id="adminBox" style="display:none;background:#fef9c3">
-<h3>Admin Control - Owner</h3>
-<p class="small">Your current location will be set as Office Location</p>
-<button class="btn btn2" onclick="setLocation()">Set This Place As Office</button>
-<div id="officeInfo" class="small" style="margin-top:8px">Office Location Not Set</div>
-<button class="btn btn3" onclick="showAll()">View All Attendance + Documents</button>
-<div id="allData"></div>
+<!-- HOME -->
+<div class="wrap hidden" id="homePage">
+<div class="card"><b>Hello, <span id="showName"></span></b><br><span class="small" id="showGmail"></span><br><br><span id="locStatus" class="badge badgeR">Location Not Checked</span><br><br><div class="row"><span>Today Status</span><b id="todayStatus">Not Checked In</b></div><div class="row"><span>Office Distance</span><b id="distShow">-</b></div></div>
+<div class="card"><h3 style="margin:0">Face Scan Attendance</h3><video id="cam" autoplay playsinline style="display:none"></video><img id="preview" style="display:none"><button class="btn btnBlue" onclick="openCam()">📷 Open Camera</button><button class="btn" onclick="checkIn('CHECK-IN')">✅ Check-In</button><button class="btn btnRed" onclick="checkIn('CHECK-OUT')">🚪 Check-Out</button><p class="small">You must be within 100m of office</p></div>
+<div class="card"><h3 style="margin:0">My Attendance History</h3><div id="myData"></div></div>
 </div>
 
-<div class="box">
-<h3>Face Scan - Check In / Out</h3>
-<video id="cam" autoplay playsinline style="display:none"></video>
-<img id="preview" style="display:none">
-<button class="btn btn2" onclick="openCam()">Open Camera</button>
-<button class="btn" onclick="checkIn('CHECK-IN')">Check-In - I Arrived</button>
-<button class="btn btnR" onclick="checkIn('CHECK-OUT')">Check-Out - I Left</button>
-<p class="small">You must be within 100 meters of office, otherwise Check-In will fail</p>
+<!-- ADMIN / ALL -->
+<div class="wrap hidden" id="adminPage">
+<div class="card"><h3 style="margin:0">👑 Admin Dashboard</h3><p class="small">Only you can see this</p><div id="officeInfo" class="small">Office Not Set</div><button class="btn btnBlue" onclick="setLocation()">📍 Set Current Location As Office</button><button class="btn btnOrange" onclick="showAll()">🔄 Refresh All Records</button></div>
+<div class="card"><h3 style="margin:0">All Employees</h3><div id="allData"></div></div>
 </div>
 
-<div class="box"><h3>My Documents + Attendance</h3><div id="myData"></div></div>
-<button class="btn btnR" onclick="logout()">Logout</button>
+<!-- SETTINGS -->
+<div class="wrap hidden" id="settingsPage">
+<div class="card"><h3 style="margin:0">⚙️ Settings</h3><p class="small">Only Admin can access</p>
+<div id="settingsLogin"><input id="adminPass" type="password" placeholder="Enter Admin Password"><button class="btn" onclick="adminLogin()">Unlock Settings</button><p class="small">Default Password: 1234 - You can change it below after login</p></div>
+<div id="settingsMain" class="hidden">
+<div class="setRow"><span>🏢 Office Location</span><b id="setOffice">Not Set</b></div>
+<div class="setRow"><span>📏 Check-In Radius</span><select id="radiusSel" style="width:100px;margin:0" onchange="saveRadius()"><option value="100">100m</option><option value="200">200m</option><option value="500">500m</option></select></div>
+<div class="setRow"><span>🔑 Change Admin Password</span></div>
+<input id="newPass" placeholder="New Admin Password"><button class="btn btnBlue" onclick="changePass()">Change Password</button>
+<button class="btn btnOrange" onclick="setLocation()">📍 Set This Place As Office</button>
+<button class="btn btnRed" onclick="clearAll()">🗑️ Clear All Attendance Data</button>
+<button class="btn btnGray" onclick="logout()">Logout</button>
+</div></div>
 </div>
+
+<div class="nav" id="bottomNav" style="display:none"><div id="navHome" class="on" onclick="showPage('home')">🏠<br>Home</div><div id="navAdmin" onclick="showPage('admin')">👥<br>Employees</div><div onclick="showPage('settings')">⚙️<br>Settings</div></div>
 
 <script>
-let user=null, office=JSON.parse(localStorage.getItem('office')||'null'), all=JSON.parse(localStorage.getItem('att2')||'[]'), photo='';
-function login(){let n=document.getElementById('uName').value, g=document.getElementById('uGmail').value; if(!n||!g){alert('Please enter Name + Gmail');return;} user={name:n,gmail:g,phone:document.getElementById('uPhone').value}; localStorage.setItem('user',JSON.stringify(user)); showMain();}
-function showMain(){let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return; user=u; document.getElementById('loginBox').style.display='none'; document.getElementById('main').style.display='block'; document.getElementById('showName').innerText=u.name; document.getElementById('showGmail').innerText=u.gmail; if(u.name.toUpperCase()=='ADMIN') document.getElementById('adminBox').style.display='block'; if(office) document.getElementById('officeInfo').innerText='Office Set: '+office.lat.toFixed(5)+', '+office.lon.toFixed(5)+' | 100m'; renderMy();}
-function renderMy(){let h=''; all.filter(x=>x.gmail==user.gmail).forEach(x=>{h+='<div class="row"><span>'+x.type+' - '+x.time+'</span><span>'+x.dist+'m away</span></div>';}); document.getElementById('myData').innerHTML=h||'No attendance yet';}
-function setLocation(){navigator.geolocation.getCurrentPosition(p=>{office={lat:p.coords.latitude,lon:p.coords.longitude}; localStorage.setItem('office',JSON.stringify(office)); alert('Office Location Set! 100m'); showMain();},()=>alert('Please turn on GPS'));}
-function distKm(a,b,c,d){let R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180, x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1000;}
+let user=JSON.parse(localStorage.getItem('user')||'null'), office=JSON.parse(localStorage.getItem('office')||'null'), all=JSON.parse(localStorage.getItem('att2')||'[]'), adminPass=localStorage.getItem('adminPass')||'1234', radius=parseInt(localStorage.getItem('radius')||'100'), isAdmin=localStorage.getItem('isAdmin')=='1';
+function login(){let n=document.getElementById('uName').value, g=document.getElementById('uGmail').value; if(!n||!g){alert('Enter Name + Gmail');return;} user={name:n,gmail:g,phone:document.getElementById('uPhone').value}; localStorage.setItem('user',JSON.stringify(user)); startApp();}
+function startApp(){if(!user) return; document.getElementById('loginPage').classList.add('hidden'); document.getElementById('bottomNav').style.display='flex'; document.getElementById('showName').innerText=user.name; document.getElementById('showGmail').innerText=user.gmail; if(isAdmin){document.getElementById('navAdmin').style.display='block';} else {document.getElementById('navAdmin').style.display='none';} showPage('home'); renderMy(); updateOffice();}
+function showPage(p){['homePage','adminPage','settingsPage'].forEach(id=>document.getElementById(id).classList.add('hidden')); document.getElementById(p+'Page').classList.remove('hidden'); if(p=='admin'){if(!isAdmin){alert('Only Admin can view Employees'); showPage('home'); return;} showAll();} if(p=='settings'){openSettings();}}
+function openSettings(){if(!user){alert('Login first');return;} showPage('settings'); if(isAdmin){document.getElementById('settingsLogin').classList.add('hidden'); document.getElementById('settingsMain').classList.remove('hidden');}}
+function adminLogin(){let v=document.getElementById('adminPass').value; if(v==adminPass){isAdmin=true; localStorage.setItem('isAdmin','1'); alert('Welcome Admin! You now have full control'); document.getElementById('settingsLogin').classList.add('hidden'); document.getElementById('settingsMain').classList.remove('hidden'); startApp();} else alert('Wrong Password! Only Owner can access');}
+function updateOffice(){let t=office? office.lat.toFixed(5)+', '+office.lon.toFixed(5)+' | '+radius+'m':'Not Set'; document.getElementById('officeInfo').innerText='Office: '+t; document.getElementById('setOffice').innerText=t; document.getElementById('radiusSel').value=radius;}
+function setLocation(){navigator.geolocation.getCurrentPosition(p=>{office={lat:p.coords.latitude,lon:p.coords.longitude}; localStorage.setItem('office',JSON.stringify(office)); alert('Office Location Updated!'); updateOffice();},()=>alert('Turn on GPS'));}
+function saveRadius(){radius=parseInt(document.getElementById('radiusSel').value); localStorage.setItem('radius',radius); updateOffice(); alert('Radius set to '+radius+'m');}
+function changePass(){let np=document.getElementById('newPass').value; if(!np) return; adminPass=np; localStorage.setItem('adminPass',np); alert('Password Changed! New Password: '+np); }
+function clearAll(){if(confirm('Delete all attendance?')){all=[]; localStorage.setItem('att2','[]'); renderMy(); showAll(); alert('Cleared');}}
+function distM(a,b,c,d){let R=6371, dLat=(c-a)*Math.PI/180, dLon=(d-b)*Math.PI/180, x=Math.sin(dLat/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(dLon/2)**2; return R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x))*1000;}
 async function openCam(){let v=document.getElementById('cam'); v.style.display='block'; let s=await navigator.mediaDevices.getUserMedia({video:true}); v.srcObject=s; window._stream=s;}
-function checkIn(type){if(!office){alert('Admin has not set office location yet');return;} navigator.geolocation.getCurrentPosition(p=>{let d=distKm(office.lat,office.lon,p.coords.latitude,p.coords.longitude); document.getElementById('locStatus').innerText='You are '+Math.round(d)+'m away from office'; if(d>100){alert('You are outside office! '+Math.round(d)+'m away. Come within 100m');return;} let v=document.getElementById('cam'); let c=document.createElement('canvas'); c.width=v.videoWidth; c.height=v.videoHeight; c.getContext('2d').drawImage(v,0,0); photo=c.toDataURL('image/jpeg'); document.getElementById('preview').src=photo; document.getElementById('preview').style.display='block'; all.push({name:user.name,gmail:user.gmail,phone:user.phone,type:type,time:new Date().toLocaleString('en-US'),dist:Math.round(d),photo:photo}); localStorage.setItem('att2',JSON.stringify(all)); alert(type+' Success! Face + Location Saved'); renderMy(); if(window._stream) window._stream.getTracks().forEach(t=>t.stop());},()=>alert('Please turn on GPS'));}
-function showAll(){let h=''; all.forEach(x=>{h+='<div class="box"><b>'+x.name+'</b> - '+x.type+'<br>'+x.time+'<br>Gmail: '+x.gmail+'<br>Phone: '+(x.phone||'-')+'<br>Distance: '+x.dist+'m<br><img src="'+x.photo+'"></div>';}); document.getElementById('allData').innerHTML=h||'No one has checked in yet';}
-function logout(){localStorage.removeItem('user'); location.reload();}
-showMain();
+function checkIn(type){if(!office){alert('Admin has not set office yet');return;} navigator.geolocation.getCurrentPosition(p=>{let d=distM(office.lat,office.lon,p.coords.latitude,p.coords.longitude); document.getElementById('locStatus').innerText='You are '+Math.round(d)+'m away'; document.getElementById('distShow').innerText=Math.round(d)+'m'; if(d>radius){alert('You are outside office! '+Math.round(d)+'m away. Come within '+radius+'m');return;} let v=document.getElementById('cam'); let c=document.createElement('canvas'); c.width=v.videoWidth||640; c.height=v.videoHeight||480; if(v.videoWidth) c.getContext('2d').drawImage(v,0,0); let photo=c.toDataURL('image/jpeg'); document.getElementById('preview').src=photo; document.getElementById('preview').style.display='block'; all.push({name:user.name,gmail:user.gmail,phone:user.phone,type:type,time:new Date().toLocaleString('en-US'),dist:Math.round(d),photo:photo}); localStorage.setItem('att2',JSON.stringify(all)); document.getElementById('todayStatus').innerText=type; alert(type+' Success!'); renderMy(); if(window._stream) window._stream.getTracks().forEach(t=>t.stop());},()=>alert('Turn on GPS'));}
+function renderMy(){let h=''; all.filter(x=>x.gmail==user.gmail).forEach(x=>{h+='<div class="row"><span>'+x.type+'<br><small>'+x.time+'</small></span><b>'+x.dist+'m</b></div>';}); document.getElementById('myData').innerHTML=h||'No attendance yet';}
+function showAll(){let h=''; all.forEach(x=>{h+='<div class="card"><b>'+x.name+'</b> - '+x.type+'<br><span class="small">'+x.time+' | '+x.dist+'m away</span><br><span class="small">'+x.gmail+' | '+(x.phone||'')+'</span><br><img src="'+x.photo+'"></div>';}); document.getElementById('allData').innerHTML=h||'No records yet';}
+function logout(){localStorage.removeItem('user'); localStorage.removeItem('isAdmin'); location.reload();}
+if(user) startApp();
 </script></body></html>
